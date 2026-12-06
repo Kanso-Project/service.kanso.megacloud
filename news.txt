@@ -1,0 +1,7 @@
+========================
+[B]SERVICE.KANSO.MEGACLOUD v1.0.0[/B]
+Initial Kanso Release
+========================
+
+v1.0.0 Highlights:
+  * Rebranded to service.kanso.megacloud under Kanso-Project

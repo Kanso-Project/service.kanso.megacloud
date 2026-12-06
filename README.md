@@ -19,7 +19,7 @@ This service was created to remove reliance on external third-party servers and 
 ## How it Works
 When enabled, the add-on runs silently in the background as an `xbmc.service`.
 
-Other Kodi video add-ons (like Otaku) can route Megacloud embed URLs to the service by making a standard HTTP GET request:
+Other Kodi video add-ons (like Kanso) can route Megacloud embed URLs to the service by making a standard HTTP GET request:
 ```
 http://127.0.0.1:4000/api/mega?url=https://megacloud.tv/embed-2/e-1/XXXXXXXX
 ```

@@ -8,5 +8,6 @@ jobs:
     with:
       addon_id: service.kanso.megacloud
       display_name: Kanso Megacloud Solver
+      channel: omega
     secrets:
       KANSO_REPO_TOKEN: ${{ secrets.KANSO_REPO_TOKEN }}

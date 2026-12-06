@@ -1,114 +1,90 @@
-name: Megacloud Auto-Sync & Build
+name: Megacloud Upstream Key & Cipher Sync
 
 on:
   schedule:
-    - cron: '0 */6 * * *' # Run every 6 hours to keep keys fresh
-  push:
-    branches:
-      - main
-      - master
+    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
-  sync-and-build:
-    runs-on: [self-hosted, linux64]
+  sync:
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout addon repository
-        uses: actions/checkout@v4
-
-      - name: Checkout mega-embed-2 upstream
-        run: |
-          git clone https://bitbucket.org/geordilaforge/mega-embed-2.git mega-embed-2-upstream
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Checkout service.kanso.megacloud
+        uses: actions/checkout@v6
         with:
-          python-version: '3.10'
+          fetch-depth: 0
 
-      # -----------------------------------------------------------------------
-      # Step 1: Sync upstream mega-embed-2 crypto constants
-      # -----------------------------------------------------------------------
-      - name: Run transform script
-        id: transform
-        run: |
-          set +e
-          python tools/transform.py mega-embed-2-upstream .
-          exit_code=$?
-          set -e
-          if [ $exit_code -eq 0 ]; then
-            echo "changes_made=true" >> $GITHUB_OUTPUT
-          elif [ $exit_code -eq 2 ]; then
-            echo "changes_made=false" >> $GITHUB_OUTPUT
-          else
-            echo "Transform script failed!"
-            exit 1
-          fi
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
 
-      # -----------------------------------------------------------------------
-      # Step 2: Fetch and mirror decryption keys from upstream sources
-      # -----------------------------------------------------------------------
-      # The original keys repo (yogesh-hacker/MegacloudKeys) was DMCA'd.
-      # This step attempts to fetch keys from known mirrors and stores a
-      # local copy in keys/keys.json so our addon can self-host them via
-      # raw.githubusercontent.com, independent of any single upstream.
-      # -----------------------------------------------------------------------
-      - name: Fetch decryption keys
+      - name: Fetch Decryption Keys
         id: fetch_keys
         run: |
           set +e
-          python tools/fetch_keys.py
-          exit_code=$?
+          python3 tools/fetch_keys.py
+          rc=$?
           set -e
-          if [ $exit_code -eq 0 ]; then
-            echo "keys_updated=true" >> $GITHUB_OUTPUT
+          if [ "$rc" -eq 0 ]; then
+            echo "keys_updated=true" >> "$GITHUB_OUTPUT"
           else
-            echo "keys_updated=false" >> $GITHUB_OUTPUT
+            echo "keys_updated=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Configure Git
-        if: steps.transform.outputs.changes_made == 'true' || steps.fetch_keys.outputs.keys_updated == 'true'
+      - name: Auto-Commit Updated keys/keys.json to main
+        if: steps.fetch_keys.outputs.keys_updated == 'true'
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-
-      - name: Commit changes
-        if: steps.transform.outputs.changes_made == 'true' || steps.fetch_keys.outputs.keys_updated == 'true'
-        run: |
-          git add resources/lib/megacloud.py addon.xml keys/keys.json
-          # Only commit if there are actually staged changes
-          if git diff --cached --quiet; then
-            echo "No changes to commit"
-          else
-            COMMIT_MSG="Auto-sync: "
-            if [ "${{ steps.transform.outputs.changes_made }}" == "true" ]; then
-              COMMIT_MSG="${COMMIT_MSG}upstream crypto constants"
-            fi
-            if [ "${{ steps.fetch_keys.outputs.keys_updated }}" == "true" ]; then
-              if [ "${{ steps.transform.outputs.changes_made }}" == "true" ]; then
-                COMMIT_MSG="${COMMIT_MSG} + "
-              fi
-              COMMIT_MSG="${COMMIT_MSG}decryption keys"
-            fi
-            git commit -m "$COMMIT_MSG"
-            git push
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add keys/keys.json
+          if ! git diff --cached --quiet; then
+            git commit --no-gpg-sign -m "chore(keys): auto-sync decryption keys"
+            git push origin HEAD:main
           fi
 
-      - name: Build Zip Release
-        id: build_zip
+      - name: Check Upstream mega-embed-2 Cipher Constants
+        id: transform
         run: |
-          python tools/build_addon.py
-          # Output is handled by the python script (::set-output)
+          if ! git clone --depth=1 https://bitbucket.org/geordilaforge/mega-embed-2.git /tmp/mega-embed-2-upstream; then
+            echo "Upstream clone skipped (unreachable)."
+            echo "cipher_changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          set +e
+          python3 tools/transform.py /tmp/mega-embed-2-upstream .
+          rc=$?
+          set -e
+          if [ "$rc" -eq 0 ]; then
+            echo "cipher_changed=true" >> "$GITHUB_OUTPUT"
+          elif [ "$rc" -eq 2 ]; then
+            echo "cipher_changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Transform script failed with exit code $rc"
+            exit 1
+          fi
 
-      - name: Create Release
-        if: steps.transform.outputs.changes_made == 'true' || github.event_name == 'workflow_dispatch'
-        uses: softprops/action-gh-release@v1
-        with:
-          tag_name: v${{ steps.build_zip.outputs.version }}
-          name: v${{ steps.build_zip.outputs.version }}
-          files: ${{ steps.build_zip.outputs.zip_path }}
-          body: "Automated release synced with upstream mega-embed-2."
+      - name: Open Pull Request for Cipher Constant Updates
+        if: steps.transform.outputs.cipher_changed == 'true'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRANCH="auto/cipher-sync-$(date -u +%Y%m%d)"
+          git checkout -B "$BRANCH"
+          git add resources/lib/kanso_megacloud/decryptor.py
+          if ! git diff --cached --quiet; then
+            git commit --no-gpg-sign -m "chore(crypto): sync upstream mega-embed-2 cipher constants"
+            git push --force origin "$BRANCH"
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore(crypto): sync upstream mega-embed-2 cipher constants" \
+              --body "Automated cipher constant update detected from upstream \`mega-embed-2\`. Review CI results, merge to \`main\`, and promote to \`omega\` and \`piers\` channels." \
+              || true
+          fi

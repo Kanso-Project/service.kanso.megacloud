@@ -4,7 +4,7 @@ fetch_keys.py — Megacloud Decryption Key Fetcher
 =================================================
 Downloads the decryption keys.json from known upstream sources and stores
 a local copy in keys/keys.json. This script is designed to be run by
-GitHub Actions on a schedule so that Kanso Project-Builds hosts its own mirror
+GitHub Actions on a schedule so that Kanso Project hosts its own mirror
 of the keys, independent of any single upstream provider.
 
 Exit codes:

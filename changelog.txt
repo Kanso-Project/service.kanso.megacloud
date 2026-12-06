@@ -1,2 +1,8 @@
-Changelog v1.0.0 (2026-12-05):
-- Initial Kanso-Project release (service.kanso.megacloud).
+v1.1.0
+- Unified dual-mode architecture: exports clean pure-stdlib `kanso_megacloud` package via `xbmc.python.module` for in-process Kodi add-on imports while preserving 100% backwards-compatible standalone HTTP webservice (`GET /get`, `GET /<xrax>`, `GET /api/mega`, `GET /health`) for Goldenfreddy0703/Otaku and external/CLI clients.
+- Hardened for Kodi 21 (Omega) and Kodi 22 (Piers): strict `<settings version="1">` XML, fresh defensive typed settings getters, `ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)`, daemon HTTP threads for instant Kodi shutdown, and zero-restart HTTP toggle (`autostart = false` by default).
+- Adopted dual IEEE 754 float64 + exact integer `keygen2` parity and 3-tier thread-safe key cache (12h memory -> disk -> bundled `keys/keys.json` -> remote mirror auto-refresh).
+- Migrated upstream sync workflow to `ubuntu-latest` with automated PR creation on cipher constant changes.
+
+v1.0.0
+- Initial Kanso Project release of standalone local MegaCloud HTTP solver service.

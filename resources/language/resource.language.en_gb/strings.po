@@ -1,14 +1,14 @@
 # Kodi Media Center language file
-# Addon Name: Megacloud Solver
+# Addon Name: Kanso Megacloud Solver
 # Addon id: service.kanso.megacloud
-# Addon Provider: Antigravity
+# Addon Provider: Kanso Project
 
 msgid ""
 msgstr ""
-"Project-Id-Version: Megacloud Solver\n"
+"Project-Id-Version: Kanso Megacloud Solver\n"
 "POT-Creation-Date: \n"
 "PO-Revision-Date: \n"
-"Last-Translator: Antigravity\n"
+"Last-Translator: Kanso Project\n"
 "Language-Team: English\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -21,16 +21,16 @@ msgid "General"
 msgstr "General"
 
 msgctxt "#30001"
-msgid "Port"
-msgstr "Port"
+msgid "HTTP Server Port"
+msgstr "HTTP Server Port"
 
 msgctxt "#30002"
-msgid "Autostart Service"
-msgstr "Autostart Service"
+msgid "Enable Local HTTP Webservice (for Otaku / External Clients)"
+msgstr "Enable Local HTTP Webservice (for Otaku / External Clients)"
 
 msgctxt "#30003"
-msgid "Decryption Keys GitHub URL"
-msgstr "Decryption Keys GitHub URL"
+msgid "Decryption Keys Mirror URL"
+msgstr "Decryption Keys Mirror URL"
 
 msgctxt "#30004"
 msgid "FlareSolverr Bypass"
@@ -48,3 +48,46 @@ msgctxt "#30007"
 msgid "FlareSolverr Timeout (s)"
 msgstr "FlareSolverr Timeout (s)"
 
+msgctxt "#30008"
+msgid "Bind Address"
+msgstr "Bind Address"
+
+msgctxt "#30010"
+msgid "Configure local HTTP webservice, key mirror, and FlareSolverr bypass options."
+msgstr "Configure local HTTP webservice, key mirror, and FlareSolverr bypass options."
+
+msgctxt "#30011"
+msgid "TCP port for the standalone MegaCloud HTTP webservice (default: 4000)."
+msgstr "TCP port for the standalone MegaCloud HTTP webservice (default: 4000)."
+
+msgctxt "#30012"
+msgid "Disabled by default because Kanso imports kanso_megacloud directly in-process. Enable this to expose the port 4000 HTTP API for Goldenfreddy0703/Otaku or external LAN clients."
+msgstr "Disabled by default because Kanso imports kanso_megacloud directly in-process. Enable this to expose the port 4000 HTTP API for Goldenfreddy0703/Otaku or external LAN clients."
+
+msgctxt "#30013"
+msgid "Remote keys.json URL used when refreshing rotated MegaCloud decryption keys."
+msgstr "Remote keys.json URL used when refreshing rotated MegaCloud decryption keys."
+
+msgctxt "#30015"
+msgid "Route standalone HTTP webservice requests through FlareSolverr to bypass Cloudflare challenges."
+msgstr "Route standalone HTTP webservice requests through FlareSolverr to bypass Cloudflare challenges."
+
+msgctxt "#30016"
+msgid "Endpoint URL of your FlareSolverr service (default: http://localhost:8191/v1)."
+msgstr "Endpoint URL of your FlareSolverr service (default: http://localhost:8191/v1)."
+
+msgctxt "#30017"
+msgid "Maximum time in seconds to wait for a FlareSolverr challenge solve."
+msgstr "Maximum time in seconds to wait for a FlareSolverr challenge solve."
+
+msgctxt "#30018"
+msgid "Network interface to bind when the local HTTP webservice is enabled."
+msgstr "Network interface to bind when the local HTTP webservice is enabled."
+
+msgctxt "#30020"
+msgid "Localhost only (127.0.0.1)"
+msgstr "Localhost only (127.0.0.1)"
+
+msgctxt "#30021"
+msgid "All LAN interfaces (0.0.0.0)"
+msgstr "All LAN interfaces (0.0.0.0)"

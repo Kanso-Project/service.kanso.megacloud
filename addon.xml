@@ -11,6 +11,7 @@
     <extension point="xbmc.addon.metadata">
         <platform>all</platform>
         <license>GPL-2.0-or-later</license>
+        <website>https://kanso-project.github.io/</website>
         <source>https://github.com/Kanso-Project/service.kanso.megacloud</source>
         <summary lang="en_GB">Standalone local Megacloud decrypter and resolver HTTP server.</summary>
         <description lang="en_GB">Exposes an HTTP server on port 4000 to resolve Megacloud/Vidcloud embed URLs natively inside Kodi.</description>
